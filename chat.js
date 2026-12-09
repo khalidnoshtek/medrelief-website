@@ -684,7 +684,7 @@
   // Sign-up drop-off (2026-11-23): the last step a visitor reached, sent once when they leave
   // (page hidden / closed). Only step names, never anything typed. Actions the backend does
   // not know yet are dropped there, so this is safe to ship ahead of its allow-list.
-  var SIGNUP_STEPS = { signup_start: 1, input_focus: 1, mobile_invalid: 1, mobile_entered: 1, otp_requested: 1, otp_failed: 1, code_invalid: 1, otp_verified: 1, name_entered: 1, gender_chosen: 1, age_entered: 1, confirm_shown: 1, signup_help: 1, offer_seen: 1, ask_seen: 1 };
+  var SIGNUP_STEPS = { signup_start: 1, input_focus: 1, mobile_invalid: 1, mobile_entered: 1, otp_requested: 1, otp_failed: 1, code_invalid: 1, otp_verified: 1, name_entered: 1, gender_chosen: 1, age_entered: 1, confirm_shown: 1, signup_help: 1, offer_seen: 1, ask_seen: 1, get_offer_tap: 1 };
   var lastSignup = '', abandonSent = false;
   // Fire `action` once, when the newest chat bubble is really on screen (60% visible), so the
   // read can tell "never saw it" from "saw it and left". Names only.
@@ -977,6 +977,27 @@
     if (intro) bot(t('su_intro', { tp: AO.testPct, pp: AO.packagePct, c: esc(cname(aoCentre())) }));
     // The flyer / ad price offer at the same centre (at the counter only; never in an online cart).
     if (intro && window.MR_FLYER) { var fo = window.MR_FLYER(AO.centre, 'chat'); if (fo) bot(fo).then(function () { seenOnce('offer_seen', 'signup'); }); }
+    signupLead();
+  }
+  // Offer first, number second (2026-12-10, MR Marketing: 4,263 people saw the number ask, 34 typed
+  // one). After the offer the visitor gets ONE tap, "Get my offer"; only then is the number asked.
+  // A visitor who types a number straight away is still taken to the code step, and any other
+  // text asks for the number. "How does the offer work?" and "Call us" stay as ways out.
+  function signupLead() {
+    resume = function () { signupMobile(true); };
+    bot(t('su_lead'));
+    ask({ type: 'tel', then: function (v) {
+      if (vMobile(v) === null) { B.mobile = normMobile(v); step('mobile_entered', AO.centre); return signupOtp(); }
+      signupAskNumber();
+    } });
+    choose([
+      { l: t('su_get_offer'), i: 'check', p: true, go: function () { step('get_offer_tap', 'signup'); signupAskNumber(); } },
+      { l: t('su_help_btn'), i: 'list', go: function () { step('signup_help', 'how'); bot(t('su_how', { c: esc(cname(aoCentre())) })); signupLead(); } },
+      { l: t('m_call'), i: 'phone', go: call }
+    ]);
+  }
+  function signupAskNumber() {
+    resume = signupAskNumber;
     bot(t('su_ask_mobile')).then(function () { seenOnce('ask_seen', 'mobile'); });
     ask({ placeholder: t('ph_mobile'), type: 'tel',
       validate: function (v) {
@@ -985,11 +1006,8 @@
         return e;
       },
       then: function (v) { B.mobile = normMobile(v); step('mobile_entered', AO.centre); signupOtp(); } });
-    // Two ways out that are not a phone number (2026-11-23): how the offer works, or a call.
-    // A stranger's first question is "what happens with my number?"; answering it keeps the
-    // visitor in the chat instead of closing it. After the answer the number is asked again.
-    if (intro) choose([
-      { l: t('su_help_btn'), i: 'list', go: function () { step('signup_help', 'how'); bot(t('su_how', { c: esc(cname(aoCentre())) })); signupMobile(false); } },
+    choose([
+      { l: t('su_help_btn'), i: 'list', go: function () { step('signup_help', 'how'); bot(t('su_how', { c: esc(cname(aoCentre())) })); signupAskNumber(); } },
       { l: t('m_call'), i: 'phone', go: call }
     ]);
   }
@@ -1015,6 +1033,7 @@
           if (g !== gen) return;
           B.token = r.token;
           step('otp_verified', AO.centre);
+          measure('otp_verified', {});
           var list = r.patients || [];
           if (!list.length) return signupName();
           pickPatient(list, signupName, signupConfirm);
@@ -1095,7 +1114,7 @@
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { j.status = r.status; throw j; } return j; }); })
       .then(function (r) {
         if (g !== gen) return;
-        measure('signup_done', { new_customer: !!r.new_customer, offer: !!r.offer });
+        if (r.new_customer) measure('signup_done', {});   // Meta / GA: a NEW customer's registration only (params dropped: counts, never who)
         step('signup_done', r.new_customer ? (r.offer ? 'new-offer' : 'new') : 'existing');
         var c = aoCentre();
         var visitHere = { l: t('su_book_visit', { c: cname(c) }), i: 'visit', go: function () {

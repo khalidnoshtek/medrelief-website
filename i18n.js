@@ -70,7 +70,10 @@ window.MR_I18N = {
     fo_note_chat: 'Once you sign up, you get these prices at the {c} centre. Not for online bookings. T&C apply.',
     su_help_btn: 'How do I get the offer?',
     su_how: 'It is simple: 1) Verify your mobile number here with a WhatsApp code (free). 2) Visit {c}. 3) Give your number at the counter, and the new-customer prices and discount are applied to your bill. Nothing to pay now.',
-    su_ask_mobile: 'Your <b>mobile number</b>? We’ll send a WhatsApp code.',
+    su_get_offer: 'Get my offer',
+    su_lead: 'Tap <b>Get my offer</b> to sign up.',
+
+    su_ask_mobile: 'Your <b>mobile number</b>? We use it to send a WhatsApp code and to find your offer at the counter.',
     su_btn_maps: 'Directions',
     su_btn_call: 'Call {phone}',
     su_btn_share: 'Send to family / friends',
@@ -282,7 +285,10 @@ window.MR_I18N = {
     su_intro: '{c} पर <b>लैब जाँच पर {tp}% छूट</b> और <b>हेल्थ पैकेज पर {pp}% छूट</b>, 31 दिसंबर तक। सिर्फ़ नए ग्राहकों के लिए।',
     su_help_btn: 'ऑफ़र कैसे मिलेगा?',
     su_how: 'बहुत आसान है: 1) यहीं WhatsApp कोड से अपना मोबाइल नंबर पक्का करें (मुफ़्त)। 2) {c} आएँ। 3) काउंटर पर अपना नंबर बताएँ, नए ग्राहक के दाम और छूट आपके बिल में लग जाएगी। अभी कुछ भुगतान नहीं करना है।',
-    su_ask_mobile: 'आपका <b>मोबाइल नंबर</b>? हम WhatsApp पर कोड भेजेंगे।',
+    su_get_offer: 'मेरा ऑफ़र पाएँ',
+    su_lead: 'साइन-अप के लिए <b>मेरा ऑफ़र पाएँ</b> दबाएँ।',
+
+    su_ask_mobile: 'आपका <b>मोबाइल नंबर</b>? इससे हम WhatsApp पर कोड भेजेंगे और काउंटर पर आपका ऑफ़र ढूँढेंगे।',
     su_btn_maps: 'रास्ता देखें',
     su_btn_call: 'कॉल करें {phone}',
     su_btn_share: 'परिवार/दोस्तों को भेजें',
