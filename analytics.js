@@ -126,7 +126,11 @@
     order_created:    { ga: 'begin_checkout', px: 'InitiateCheckout' }, // home-collection order made, before UPI
     purchase:         { ga: 'purchase',       px: 'Purchase' },         // UPI payment confirmed
     link_click:       { ga: 'link_click' },                             // /links taps: kind = book/location/social/website, intent = centre or platform
-    links_click:      { ga: 'links_click' }                             // every /links button: centre (or app) + action (call, maps, book, …)
+    links_click:      { ga: 'links_click' },                            // every /links button: centre (or app) + action (call, maps, book, …)
+    // Website sign-up (2026-12-10): number verified by the WhatsApp code = a lead; the registration
+    // saved = a completed registration. No params: never the number, name or code.
+    otp_verified:     { ga: 'generate_lead', px: 'Lead' },
+    signup_done:      { ga: 'sign_up',       px: 'CompleteRegistration' }
   };
   var SAFE = { where: 1, intent: 1, kind: 1, value: 1, currency: 1, transaction_id: 1, centre: 1, action: 1 };
   window.mrTrack = function (name, params) {
